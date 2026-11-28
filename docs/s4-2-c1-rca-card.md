@@ -8,7 +8,7 @@
 - wheel = `mlx-0.32.3.dev20261127+b9cb137` (dist-info ledgered at session start).
 - model sha256 = `3b8d3c602f63414794d5f43ceb22bbb61eb586af2cddf07cb10656860f5b80a` (8,985,410,528 B, re-verified at run time both arms); prompt = the d500x one-line (28,574 B / 4,096 tok, sha256 `be02c4f1…` both arms).
 - harness = c7run.py (CH=256 prefill, greedy, MTP-OFF by design, WARMUP=100 > maxtok so all 64 steps count), same as P2/S4(1).
-- py-spy 0.4.4: NOT installed on the box; `pip` absent from the venv (no ensurepip), so the standalone wheel from the benfred/py-spy v0.4.4 release was extracted to `/home/andryo/bin/py-spy` (gdb `-p` was the named fallback; not needed unless py-spy fails).
+- py-spy 0.4.4: NOT installed on the box; `pip` absent from the venv (no ensurepip), so the standalone wheel from the benfred/py-spy v0.4.4 release was extracted to `/home/guest/bin/py-spy` (gdb `-p` was the named fallback; not needed unless py-spy fails).
 
 ## Step 1 — the 1.71x order-swap re-run with a clock read (the confab kill-criterion control)
 
@@ -38,7 +38,7 @@ One infrastructure note on the record: the first launch of the session died the 
 
 **GATE: SURVIVES-AS-MEASURED.** The 1.714x shadow speed-up reproduces under the swapped order with the same-clock control (the shadow arm ran first and warmed its own clocks from 0; the stock arm's tail ease biases the ratio upward, so 1.71x stands as a slightly conservative figure). The P2 number was a measured class, not a cold-clock/order confab — n is now 2/arm, same box, same session discipline. The per-arm numbers reproduce P2 to 3 digits (101.60 s vs 101.4 s; 174.21 s vs 174.0 s).
 
-## Step 2 — the shadow-excess allocator read (CPU-side, no GPU; `/home/andryo/build-p2seq` @ b9cb137)
+## Step 2 — the shadow-excess allocator read (CPU-side, no GPU; `/home/guest/build-p2seq` @ b9cb137)
 
 Question: P2 measured the shadow arm at +1.4–1.5 GB HBM over stock phase-aligned (unexplained). The WAVE-19 C2 note: kqfg is dequant-at-GEMM with on-chip LDS staging; ~7 GB of the HBM footprint is unattributed. Read the RELEASE_SHADOW path and name the mechanism — or name its absence.
 
@@ -104,7 +104,7 @@ Direct rocm-smi reads, start / mid (decode start) / post per arm, this session (
 3. **Step 3: C1 NOT REPRODUCED** at any depth; the on-record defect is not nameable from the candidate set on this evidence; the 1384 SharedSignalPool exit leak is the named, separately-reproduced defect.
 4. **Census gap named:** S4(1)'s 14.47 GB is a sampler artifact; the 64-token decode is the 15.9–16.6 GB class.
 
-**Box hygiene (final):** VRAM 59.9 MB, kfd empty, lock free, no orphan processes, libmlx.so md5 cdb74a5794 (unchanged), py-spy installed standalone at /home/andryo/bin/py-spy (harmless; ptrace_scope=1 means it needs the gdb-parent pattern to work). No venv modification occurred — one note on the record: the leg-4 wheel's load-bearing artifact is `mlx/lib/libmlx.so` (176,706,168 B, md5 cdb74a5794); the python binding is `mlx/core.cpython-314-x86_64-linux-gnu.so` (md5 424527c9) — an early step-3b provenance line that hashed the python-3.11 `core.abi3.so` path was my stale-path error, not a box change (the 01:17–01:40 runs all verified against the correct `lib/libmlx.so` path).
+**Box hygiene (final):** VRAM 59.9 MB, kfd empty, lock free, no orphan processes, libmlx.so md5 cdb74a5794 (unchanged), py-spy installed standalone at /home/guest/bin/py-spy (harmless; ptrace_scope=1 means it needs the gdb-parent pattern to work). No venv modification occurred — one note on the record: the leg-4 wheel's load-bearing artifact is `mlx/lib/libmlx.so` (176,706,168 B, md5 cdb74a5794); the python binding is `mlx/core.cpython-314-x86_64-linux-gnu.so` (md5 424527c9) — an early step-3b provenance line that hashed the python-3.11 `core.abi3.so` path was my stale-path error, not a box change (the 01:17–01:40 runs all verified against the correct `lib/libmlx.so` path).
 
 ## Next-lane line
 
